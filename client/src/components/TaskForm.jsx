@@ -26,8 +26,8 @@ const TaskForm = ({ onSubmit, isLoading }) => {
 
   return (
     <div className="task-form-panel">
-      <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <div className="form-group" style={{ flex: '1', minWidth: '300px', marginBottom: '0' }}>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="form-group" style={{ marginBottom: 0 }}>
           <input
             type="text"
             name="title"
@@ -37,16 +37,28 @@ const TaskForm = ({ onSubmit, isLoading }) => {
             required
           />
         </div>
-        <div className="form-group" style={{ width: '150px', marginBottom: '0' }}>
-          <select name="priority" value={formData.priority} onChange={onChange}>
-            <option value="low">Low Priority</option>
-            <option value="medium">Medium Priority</option>
-            <option value="high">High Priority</option>
-          </select>
+        <div className="form-group" style={{ marginBottom: 0 }}>
+          <textarea
+            name="description"
+            value={formData.description}
+            onChange={onChange}
+            placeholder="Description (optional)"
+            rows="2"
+            style={{ minHeight: '60px' }}
+          />
         </div>
-        <button type="submit" className="btn btn-primary" style={{ width: 'auto' }} disabled={isLoading}>
-          <Plus size={18} /> Add Task
-        </button>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+            <select name="priority" value={formData.priority} onChange={onChange}>
+              <option value="low">Low Priority</option>
+              <option value="medium">Medium Priority</option>
+              <option value="high">High Priority</option>
+            </select>
+          </div>
+          <button type="submit" className="btn btn-primary" style={{ width: 'auto', padding: '0.85rem 2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }} disabled={isLoading}>
+            <Plus size={18} /> Add Task
+          </button>
+        </div>
       </form>
     </div>
   );

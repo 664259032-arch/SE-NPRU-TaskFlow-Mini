@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
+import useAuthStore from '../store/useAuthStore';
 import useTaskStore from '../store/useTaskStore';
-import { AlertCircle } from 'lucide-react';
-import TaskTimeline from '../components/TaskTimeline';
-import TaskCard from '../components/TaskCard';
+import { AlertCircle, LogOut } from 'lucide-react';
 import TaskForm from '../components/TaskForm';
+import TaskCard from '../components/TaskCard';
 
 const Dashboard = () => {
-  const { tasks, isLoading, error, fetchTasks, createTask, deleteTask } = useTaskStore();
+  const { user, logout } = useAuthStore();
+  const { tasks, isLoading, error, fetchTasks, createTask, deleteTask, updateTask } = useTaskStore();
 
   useEffect(() => {
     fetchTasks();
@@ -16,67 +17,51 @@ const Dashboard = () => {
     await createTask(formData);
   };
 
-  const draftTasks = tasks.filter(t => t.status === 'todo');
-  const inProgressTasks = tasks.filter(t => t.status === 'in_progress');
-  // For visual matching, split 'done' and 'editing' if needed, or just map them
-  const editingTasks = tasks.filter(t => t.status === 'editing' || (t.status === 'in_progress' && t.priority === 'high'));
-  const doneTasks = tasks.filter(t => t.status === 'done');
-
   return (
-    <div className="dashboard-content">
-      <div className="dash-header">
-        <h1>Task Management</h1>
-        <p>01 Division / 01 Department / A Team</p>
+    <div className="simple-dashboard">
+      {/* 1. แสดงข้อมูลผู้ใช้ที่ล็อกอิน */}
+      <div className="top-header">
+        <div className="user-info-area">
+          <h2>TaskFlow Mini</h2>
+          <div className="logged-in-user">
+            <span>Welcome, <strong>{user?.name || user?.email || 'User'}</strong></span>
+            <button onClick={logout} className="btn-logout"><LogOut size={16}/> Logout</button>
+          </div>
+        </div>
       </div>
 
-      <TaskTimeline />
+      <div className="dashboard-body">
+        {/* 2. แสดงสถานะ Error */}
+        {error && (
+          <div className="error-banner">
+            <AlertCircle size={20} />
+            {error}
+          </div>
+        )}
 
-      <TaskForm onSubmit={handleCreateTask} isLoading={isLoading} />
-
-      {error && (
-        <div className="error-message">
-          <AlertCircle size={18} />
-          <span>{error}</span>
+        {/* 3. เพิ่มงาน (TaskForm) */}
+        <div className="section-box">
+          <h3>Create New Task</h3>
+          <TaskForm onSubmit={handleCreateTask} isLoading={isLoading} />
         </div>
-      )}
 
-      {isLoading && tasks.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '2rem' }}>Loading tasks...</div>
-      ) : (
-        <div className="kanban-board">
-          {/* Column 1: DRAFT */}
-          <div className="kanban-column">
-            <div className="kanban-header">DRAFT</div>
-            {draftTasks.map((task) => (
-              <TaskCard key={task._id} task={task} onDelete={deleteTask} themeColor="var(--accent-blue)" />
-            ))}
-          </div>
-
-          {/* Column 2: IN PROGRESS */}
-          <div className="kanban-column">
-            <div className="kanban-header">IN PROGRESS</div>
-            {inProgressTasks.map((task) => (
-              <TaskCard key={task._id} task={task} onDelete={deleteTask} themeColor="var(--accent-purple)" />
-            ))}
-          </div>
-
-          {/* Column 3: EDITING */}
-          <div className="kanban-column">
-            <div className="kanban-header">EDITING</div>
-            {editingTasks.map((task) => (
-              <TaskCard key={task._id} task={task} onDelete={deleteTask} themeColor="var(--accent-pink)" />
-            ))}
-          </div>
-
-          {/* Column 4: DONE */}
-          <div className="kanban-column">
-            <div className="kanban-header">DONE</div>
-            {doneTasks.map((task) => (
-              <TaskCard key={task._id} task={task} onDelete={deleteTask} themeColor="var(--accent-orange)" />
-            ))}
-          </div>
+        {/* 4. แสดงสถานะ Loading หรือ รายการงาน */}
+        <div className="section-box task-list-section">
+          <h3>My Tasks ({tasks.length})</h3>
+          
+          {isLoading && tasks.length === 0 ? (
+            <div className="loading-state">กำลังโหลดข้อมูลงาน...</div>
+          ) : tasks.length === 0 ? (
+            <div className="empty-state">ยังไม่มีงานในระบบ ลองเพิ่มด้านบนเลยครับ</div>
+          ) : (
+            <div className="task-list">
+              {tasks.map((task) => (
+                <TaskCard key={task._id} task={task} onDelete={deleteTask} onUpdate={updateTask} />
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };
