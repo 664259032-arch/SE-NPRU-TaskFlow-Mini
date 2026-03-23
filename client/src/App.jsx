@@ -5,6 +5,7 @@ import Register from './pages/Register';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import TaskDetail from './pages/TaskDetail';
+import TopNav from './components/TopNav';
 import './index.css';
 
 const ProtectedRoute = ({ children }) => {
@@ -27,13 +28,16 @@ function App() {
   return (
     <Router>
       <div className="app-layout">
-        <Routes>
-          <Route path="/" element={token ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
-          <Route path="/register" element={token ? <Navigate to="/dashboard" /> : <Register />} />
-          <Route path="/login" element={token ? <Navigate to="/dashboard" /> : <Login />} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/tasks/:id" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
-        </Routes>
+        {token && <TopNav />}
+        <div className="main-content">
+          <Routes>
+            <Route path="/" element={token ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
+            <Route path="/register" element={token ? <Navigate to="/dashboard" /> : <Register />} />
+            <Route path="/login" element={token ? <Navigate to="/dashboard" /> : <Login />} />
+            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/tasks/:id" element={<ProtectedRoute><TaskDetail /></ProtectedRoute>} />
+          </Routes>
+        </div>
       </div>
     </Router>
   );

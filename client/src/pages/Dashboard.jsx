@@ -19,19 +19,8 @@ const Dashboard = () => {
 
   return (
     <div className="simple-dashboard">
-      {/* 1. แสดงข้อมูลผู้ใช้ที่ล็อกอิน */}
-      <div className="top-header">
-        <div className="user-info-area">
-          <h2>TaskFlow Mini</h2>
-          <div className="logged-in-user">
-            <span>Welcome, <strong>{user?.name || user?.email || 'User'}</strong></span>
-            <button onClick={logout} className="btn-logout"><LogOut size={16}/> Logout</button>
-          </div>
-        </div>
-      </div>
-
       <div className="dashboard-body">
-        {/* 2. แสดงสถานะ Error */}
+        {/* แสดงสถานะ Error */}
         {error && (
           <div className="error-banner">
             <AlertCircle size={20} />
@@ -40,10 +29,7 @@ const Dashboard = () => {
         )}
 
         {/* 3. เพิ่มงาน (TaskForm) */}
-        <div className="section-box">
-          <h3>Create New Task</h3>
-          <TaskForm onSubmit={handleCreateTask} isLoading={isLoading} />
-        </div>
+        <TaskForm onSubmit={handleCreateTask} isLoading={isLoading} />
 
         {/* 4. แสดงสถานะ Loading หรือ รายการงาน */}
         <div className="section-box task-list-section">
